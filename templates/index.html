@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Stay updated with Google BigQuery Release Notes. Fetch, filter, and share updates on X/Twitter.">
+    <title>BigQuery Release Insights</title>
+    <!-- Google Fonts - Outfit and Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Background elements for blur gradients -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-database-arrow-up"></i>
+                </div>
+                <div>
+                    <h1>BigQuery Release Insights</h1>
+                    <p class="tagline">Monitor the latest updates, features, and fixes for Google BigQuery</p>
+                </div>
+            </div>
+            <div class="action-controls">
+                <span id="cache-indicator" class="cache-badge" title="Data is cached for up to 10 minutes">
+                    <span class="pulse-dot"></span>
+                    <span id="cache-status-text">Synced</span>
+                </span>
+                <button id="refresh-btn" class="btn btn-secondary" aria-label="Refresh release notes">
+                    <i id="refresh-icon" class="fa-solid fa-arrows-rotate"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Search & Filter Controls -->
+        <section class="controls-section card-glass">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search releases (e.g. Gemini, Table Explorer, SQL)..." aria-label="Search release notes">
+                <button id="clear-search" class="clear-btn" aria-label="Clear search">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="filter-wrapper">
+                <div class="filter-label">Categories</div>
+                <div id="filter-pills" class="filter-pills">
+                    <button class="pill active" data-category="all">
+                        <span>All</span>
+                        <span class="count-badge" id="count-all">0</span>
+                    </button>
+                    <!-- JavaScript will dynamically add other category pills with counts here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Last Updated Timestamp -->
+        <div class="meta-info">
+            <div class="results-count" id="results-count">Showing 0 updates</div>
+            <div class="last-updated" id="last-updated-text">Checking for updates...</div>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="release-grid" id="release-grid">
+            <!-- Skeleton loaders will be displayed here dynamically while fetching -->
+            <div class="skeleton-card card-glass">
+                <div class="skeleton-header">
+                    <div class="skeleton-pill"></div>
+                    <div class="skeleton-date"></div>
+                </div>
+                <div class="skeleton-line full"></div>
+                <div class="skeleton-line two-thirds"></div>
+                <div class="skeleton-line half"></div>
+                <div class="skeleton-footer"></div>
+            </div>
+            <div class="skeleton-card card-glass">
+                <div class="skeleton-header">
+                    <div class="skeleton-pill"></div>
+                    <div class="skeleton-date"></div>
+                </div>
+                <div class="skeleton-line full"></div>
+                <div class="skeleton-line two-thirds"></div>
+                <div class="skeleton-footer"></div>
+            </div>
+            <div class="skeleton-card card-glass">
+                <div class="skeleton-header">
+                    <div class="skeleton-pill"></div>
+                    <div class="skeleton-date"></div>
+                </div>
+                <div class="skeleton-line full"></div>
+                <div class="skeleton-line two-thirds"></div>
+                <div class="skeleton-line half"></div>
+                <div class="skeleton-footer"></div>
+            </div>
+        </main>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="empty-state hidden">
+            <div class="empty-icon">
+                <i class="fa-solid fa-folder-open"></i>
+            </div>
+            <h3>No release notes found</h3>
+            <p>Try clearing your search filters or force-refreshing the feed.</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Twitter / X Share Modal Dialog -->
+    <dialog id="share-modal" class="modal card-glass">
+        <div class="modal-header">
+            <div class="modal-title">
+                <i class="fa-brands fa-x-twitter"></i>
+                <h2>Share to X / Twitter</h2>
+            </div>
+            <button id="close-modal" class="close-modal-btn" aria-label="Close dialog">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-meta">
+                <span id="modal-category-badge" class="badge">Feature</span>
+                <span id="modal-date" class="modal-date-text">June 16, 2026</span>
+            </div>
+            <div class="field-group">
+                <label for="tweet-textarea">Review / Edit your post:</label>
+                <textarea id="tweet-textarea" rows="6" maxlength="500" placeholder="What would you like to post?"></textarea>
+            </div>
+            <div class="character-counter-wrapper">
+                <div id="char-limit-warning" class="warning-text hidden">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Over standard X limit (280 chars)
+                </div>
+                <div class="char-count">
+                    <span id="current-char-count">0</span> / <span id="max-char-count">280</span>
+                </div>
+            </div>
+            <div class="tweet-preview-label">Preview content reference:</div>
+            <div id="modal-content-preview" class="content-preview">
+                <!-- HTML content of release note -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="cancel-share-btn" class="btn btn-secondary">Cancel</button>
+            <button id="tweet-confirm-btn" class="btn btn-primary">
+                <i class="fa-brands fa-x-twitter"></i>
+                <span>Post Update</span>
+            </button>
+        </div>
+    </dialog>
+
+    <footer class="app-footer-bar">
+        <p>BigQuery Release Insights Dashboard &bull; Built with Flask &amp; Vanilla JS</p>
+    </footer>
+
+    <!-- JavaScript File -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
