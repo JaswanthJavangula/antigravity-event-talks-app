@@ -16,6 +16,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const cacheStatusText = document.getElementById('cache-status-text');
     const resultsCount = document.getElementById('results-count');
     const lastUpdatedText = document.getElementById('last-updated-text');
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    const themeToggleIcon = document.getElementById('theme-toggle-icon');
+    const exportCsvBtn = document.getElementById('export-csv-btn');
     
     // Modal Elements
     const shareModal = document.getElementById('share-modal');
@@ -266,9 +269,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${item.html}
                 </div>
                 <div class="card-footer">
-                    <button class="tweet-btn" data-id="${item.id}" aria-label="Share update on X/Twitter">
-                        <i class="fa-brands fa-x-twitter"></i> Tweet Update
-                    </button>
+                    <div class="card-actions-left">
+                        <button class="tweet-btn" data-id="${item.id}" aria-label="Share update on X/Twitter">
+                            <i class="fa-brands fa-x-twitter"></i> Tweet
+                        </button>
+                        <button class="copy-btn" data-id="${item.id}" aria-label="Copy update text to clipboard">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                    </div>
                     <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="card-link" title="Open Google documentation">
                         <span>Read docs</span>
                         <i class="fa-solid fa-arrow-up-right-from-square"></i>
@@ -280,6 +288,23 @@ document.addEventListener('DOMContentLoaded', () => {
             const tweetBtn = card.querySelector('.tweet-btn');
             tweetBtn.addEventListener('click', () => {
                 openShareModal(item);
+            });
+
+            // Attach event listener to Copy button
+            const copyBtn = card.querySelector('.copy-btn');
+            copyBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(item.plain_text).then(() => {
+                    // Visual button feedback
+                    copyBtn.innerHTML = `<i class="fa-solid fa-check"></i> Copied!`;
+                    showToast('Copied update to clipboard!', 'success');
+                    
+                    setTimeout(() => {
+                        copyBtn.innerHTML = `<i class="fa-regular fa-copy"></i> Copy`;
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                    showToast('Failed to copy to clipboard', 'error');
+                });
             });
             
             releaseGrid.appendChild(card);
@@ -433,8 +458,102 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================================================
+    // Theme Toggle Implementation
+    // ==========================================================================
+    function initTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') {
+            document.body.classList.add('light-theme');
+            themeToggleIcon.className = 'fa-regular fa-sun';
+        } else {
+            document.body.classList.remove('light-theme');
+            themeToggleIcon.className = 'fa-regular fa-moon';
+        }
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+        const isLightTheme = document.body.classList.toggle('light-theme');
+        if (isLightTheme) {
+            themeToggleIcon.className = 'fa-regular fa-sun';
+            localStorage.setItem('theme', 'light');
+            showToast('Switched to Light mode', 'info');
+        } else {
+            themeToggleIcon.className = 'fa-regular fa-moon';
+            localStorage.setItem('theme', 'dark');
+            showToast('Switched to Dark mode', 'info');
+        }
+    });
+
+    // ==========================================================================
+    // Export to CSV Implementation
+    // ==========================================================================
+    function exportToCSV() {
+        const releasesToExport = allReleases.filter(item => {
+            const matchesCategory = activeCategory === 'all' || item.category.toLowerCase() === activeCategory;
+            const query = searchQuery.toLowerCase();
+            const matchesSearch = !query || 
+                item.category.toLowerCase().includes(query) ||
+                item.date.toLowerCase().includes(query) ||
+                item.plain_text.toLowerCase().includes(query);
+            return matchesCategory && matchesSearch;
+        });
+
+        if (releasesToExport.length === 0) {
+            showToast('No release notes to export!', 'error');
+            return;
+        }
+
+        const headers = ['ID', 'Date', 'ISO Date', 'Category', 'Update Link', 'Text Content'];
+        
+        const escapeCSVValue = (val) => {
+            if (val === null || val === undefined) return '';
+            let formatted = String(val);
+            formatted = formatted.replace(/"/g, '""');
+            if (formatted.includes(',') || formatted.includes('"') || formatted.includes('\n') || formatted.includes('\r')) {
+                return `"${formatted}"`;
+            }
+            return formatted;
+        };
+
+        const csvRows = [];
+        csvRows.push(headers.join(','));
+
+        releasesToExport.forEach(item => {
+            const row = [
+                item.id,
+                item.date,
+                item.iso_date,
+                item.category,
+                item.link,
+                item.plain_text
+            ];
+            csvRows.push(row.map(escapeCSVValue).join(','));
+        });
+
+        const csvContent = csvRows.join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        const categorySuffix = activeCategory !== 'all' ? `_${activeCategory}` : '';
+        const searchSuffix = searchQuery ? '_search' : '';
+        const dateStr = new Date().toISOString().slice(0,10);
+        link.setAttribute('download', `bigquery_releases_${dateStr}${categorySuffix}${searchSuffix}.csv`);
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        showToast(`Exported ${releasesToExport.length} updates to CSV!`, 'success');
+    }
+
+    exportCsvBtn.addEventListener('click', exportToCSV);
+
+    // ==========================================================================
     // Page Initialisation
     // ==========================================================================
+    initTheme();
     // Fetch initial list of releases
     fetchReleases();
 });

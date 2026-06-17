@@ -1028,3 +1028,94 @@ body {
         padding: 1.25rem;
     }
 }
+
+/* ==========================================================================
+   Light Theme Override Variables
+   ========================================================================== */
+body.light-theme {
+    --bg-dark: #f8fafc;
+    --bg-card: rgba(255, 255, 255, 0.75);
+    --border-glass: rgba(0, 0, 0, 0.08);
+    --border-glass-focus: rgba(0, 0, 0, 0.16);
+    
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    
+    --shadow-soft: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+    --shadow-glow: 0 0 20px 0px rgba(6, 182, 212, 0.06);
+}
+
+body.light-theme .bg-glow {
+    opacity: 0.09;
+}
+
+body.light-theme .card-glass {
+    border-color: rgba(0, 0, 0, 0.06);
+}
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-glass);
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    transition: var(--transition-smooth);
+}
+
+.theme-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--border-glass-focus);
+    transform: scale(1.05);
+}
+
+body.light-theme .theme-toggle-btn {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+body.light-theme .theme-toggle-btn:hover {
+    background: rgba(0, 0, 0, 0.06);
+}
+
+/* Copy button & Left align controls container */
+.card-actions-left {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.copy-btn {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-glass);
+    border-radius: 8px;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: var(--transition-smooth);
+}
+
+.copy-btn:hover {
+    background: rgba(255, 255, 255, 0.10);
+    border-color: var(--border-glass-focus);
+    color: var(--text-primary);
+    transform: translateY(-1px);
+}
+
+body.light-theme .copy-btn {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+body.light-theme .copy-btn:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
